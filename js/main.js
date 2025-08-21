@@ -1,5 +1,5 @@
 /**
- * Main JavaScript file for Run Sixty3 Website
+ * Main JavaScript file for HeadGear Website Clone
  */
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -17,18 +17,6 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Dynamic header background based on banner image
     initDynamicHeaderBackground();
-    
-    // Advanced UI enhancements
-    initAdvancedEffects();
-    
-    // Smooth scrolling for all internal links
-    initSmoothScrolling();
-    
-    // Performance optimization - lazy loading
-    initLazyLoading();
-    
-    // Enhanced user interaction feedback
-    initInteractionFeedback();
 });
 
 /**
@@ -109,116 +97,63 @@ function initSlider() {
 function initMobileMenu() {
     const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
     const navMenu = document.querySelector('.nav-menu');
-    const body = document.body;
     
     if (!mobileMenuBtn || !navMenu) return;
     
-    // Create mobile overlay
-    const overlay = document.createElement('div');
-    overlay.className = 'mobile-overlay';
-    body.appendChild(overlay);
-    
-    // Toggle mobile menu
-    function toggleMobileMenu() {
-        const isActive = navMenu.classList.contains('active');
-        
-        if (isActive) {
-            navMenu.classList.remove('active');
-            mobileMenuBtn.classList.remove('active');
-            overlay.classList.remove('active');
-            body.style.overflow = 'auto';
-        } else {
-            navMenu.classList.add('active');
-            mobileMenuBtn.classList.add('active');
-            overlay.classList.add('active');
-            body.style.overflow = 'hidden';
-        }
-    }
-    
-    // Event listeners
-    mobileMenuBtn.addEventListener('click', toggleMobileMenu);
-    overlay.addEventListener('click', toggleMobileMenu);
-    
-    // Close menu when clicking on nav links
-    const navLinks = navMenu.querySelectorAll('a');
-    navLinks.forEach(link => {
-        link.addEventListener('click', () => {
-            if (navMenu.classList.contains('active')) {
-                toggleMobileMenu();
-            }
-        });
+    mobileMenuBtn.addEventListener('click', function() {
+        navMenu.style.display = navMenu.style.display === 'flex' ? 'none' : 'flex';
     });
     
-    // Enhanced mobile menu button animation
-    mobileMenuBtn.innerHTML = `
-        <span class="menu-line"></span>
-        <span class="menu-line"></span>
-        <span class="menu-line"></span>
-    `;
-    
-    // Add CSS for mobile menu button animation
-    const style = document.createElement('style');
-    style.textContent = `
-        .mobile-menu-btn {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 1002;
-            width: 30px;
-            height: 30px;
-            background: rgba(0,0,0,0.8);
-            border-radius: 4px;
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255,255,255,0.2);
-            cursor: pointer;
-            transition: all 0.3s ease;
+    // Hide menu on window resize (if switching from mobile to desktop)
+    window.addEventListener('resize', function() {
+        if (window.innerWidth > 768) {
+            navMenu.style.display = '';
         }
-        
-        .mobile-menu-btn:hover {
-            background: rgba(0,0,0,0.9);
-            transform: scale(1.1);
-        }
-        
-        .menu-line {
-            display: block;
-            width: 18px;
-            height: 2px;
-            background: white;
-            margin: 4px auto;
-            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-            transform-origin: center;
-        }
-        
-        .mobile-menu-btn.active .menu-line:nth-child(1) {
-            transform: rotate(45deg) translate(5px, 5px);
-        }
-        
-        .mobile-menu-btn.active .menu-line:nth-child(2) {
-            opacity: 0;
-        }
-        
-        .mobile-menu-btn.active .menu-line:nth-child(3) {
-            transform: rotate(-45deg) translate(7px, -6px);
-        }
-    `;
-    document.head.appendChild(style);
+    });
 }
 
 /**
  * Initialize product hover effects
  */
 function initProductHover() {
-    const products = document.querySelectorAll('.product');
+    const productCards = document.querySelectorAll('.product-card');
     
-    products.forEach(product => {
-        product.addEventListener('mouseenter', function() {
-            this.classList.add('hover');
+    productCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px)';
+            this.style.boxShadow = '0 5px 15px rgba(0, 0, 0, 0.1)';
         });
         
-        product.addEventListener('mouseleave', function() {
-            this.classList.remove('hover');
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = '';
+            this.style.boxShadow = '';
         });
     });
+}
+
+/**
+ * Add to cart functionality
+ */
+function addToCart(productId) {
+    // In a real implementation, this would send an AJAX request to a server
+    console.log('Adding product to cart:', productId);
+    
+    // Show a confirmation message
+    alert('Product added to cart!');
+}
+
+/**
+ * Buy now functionality
+ */
+function buyNow(productId) {
+    // In a real implementation, this would redirect to checkout page
+    console.log('Buying product:', productId);
+    
+    // Redirect to checkout page
+    // window.location.href = 'checkout.php';
+    
+    // For this demo, just show an alert
+    alert('Redirecting to checkout...');
 }
 
 /**
@@ -232,24 +167,23 @@ function initDynamicHeaderBackground() {
 }
 
 /**
- * Compute average color from a slide's image and apply to the slider-header elements
+ * Compute average color from a slide's image and apply to the site-header background
  */
 function updateHeaderBackground(slideEl) {
     const img = slideEl ? slideEl.querySelector('img') : null;
-    const sliderHeader = document.querySelector('.slider-header');
-    const headerActions = document.querySelector('.slider-header .header-actions');
-    
-    if (!img || !sliderHeader) return;
+    const header = document.querySelector('.site-header');
+    const headerActions = document.querySelector('.header-actions');
+    if (!img || !header) return;
 
     // Ensure the image is loaded
     if (!img.complete) {
         img.addEventListener('load', () => {
             const colors = extractColorsFromImage(img);
-            applyColorsToSliderHeader(colors, sliderHeader, headerActions);
+            applyColorsToHeader(colors, header, headerActions);
         });
     } else {
         const colors = extractColorsFromImage(img);
-        applyColorsToSliderHeader(colors, sliderHeader, headerActions);
+        applyColorsToHeader(colors, header, headerActions);
     }
 }
 
@@ -338,57 +272,9 @@ function extractColorsFromImage(img) {
 }
 
 /**
- * Apply extracted colors to the slider header and its elements
- */
-function applyColorsToSliderHeader(colors, sliderHeader, headerActions) {
-    const { main, accent, isDark } = colors;
-    
-    // Create a gradient based on the main color with transparency
-    const gradientStart = `rgba(${main.r}, ${main.g}, ${main.b}, 0.8)`;
-    const gradientEnd = `rgba(${main.r}, ${main.g}, ${main.b}, 0)`;
-    
-    // Apply gradient to slider header
-    sliderHeader.style.background = `linear-gradient(to bottom, ${gradientStart} 0%, ${gradientEnd} 100%)`;
-    
-    // Apply a semi-transparent accent color to header-actions
-    if (headerActions) {
-        // Make background color more transparent but with the accent color
-        const actionsBg = `rgba(${accent.r}, ${accent.g}, ${accent.b}, 0.4)`;
-        headerActions.style.backgroundColor = actionsBg;
-        
-        // Add backdrop-filter for better text readability
-        headerActions.style.backdropFilter = 'blur(5px)';
-        
-        // Set the right contrast for text
-        const actionLinks = headerActions.querySelectorAll('a');
-        const textColor = isDark ? 'rgba(255, 255, 255, 0.9)' : 'rgba(0, 0, 0, 0.8)';
-        const textShadow = isDark ? '0 1px 2px rgba(0,0,0,0.5)' : '0 1px 2px rgba(255,255,255,0.5)';
-        
-        actionLinks.forEach(link => {
-            link.style.color = textColor;
-            link.style.textShadow = textShadow;
-        });
-    }
-    
-    // Add a filter to the logo for better visibility
-    const logo = sliderHeader.querySelector('.logo img');
-    if (logo) {
-        const filterValue = isDark ? 'drop-shadow(0 2px 4px rgba(0,0,0,0.5))' : 'brightness(0.9) drop-shadow(0 2px 4px rgba(255,255,255,0.5))';
-        logo.style.filter = filterValue;
-    }
-}
-
-/**
  * Apply extracted colors to the header and its elements
- * @deprecated Use applyColorsToSliderHeader instead
  */
 function applyColorsToHeader(colors, header, headerActions) {
-    // Redirect to the new function if we have a slider header
-    const sliderHeader = document.querySelector('.slider-header');
-    if (sliderHeader) {
-        return applyColorsToSliderHeader(colors, sliderHeader, headerActions);
-    }
-    
     const { main, accent, isDark } = colors;
     
     // Create a slightly darkened version of the main color for better contrast
@@ -419,19 +305,45 @@ function applyColorsToHeader(colors, header, headerActions) {
 }
 
 /**
- * Initialize header-actions dynamic background (for backward compatibility)
+ * Initialize dynamic background for header-actions based on current slide image
+ * @deprecated Use initDynamicHeaderBackground instead
  */
 function initHeaderActionsDynamicBg() {
-    // Redirect to the new function
-    initDynamicHeaderBackground();
+    const activeSlide = document.querySelector('.slide.active');
+    if (activeSlide) {
+        updateHeaderBackground(activeSlide);
+    }
 }
 
 /**
- * Update header-actions background (for backward compatibility)
+ * Compute average color from a slide's image and apply to .header-actions background
+ * @deprecated Use updateHeaderBackground instead
  */
 function updateHeaderActionsBgFromSlide(slideEl) {
-    // Redirect to the new function
+    // Redirect to the new function for backward compatibility
     updateHeaderBackground(slideEl);
+}
+
+/**
+ * Set contrasting icon color class based on background luminance
+ * @param {HTMLElement} headerActions - The header actions container element
+ * @param {number} r - Red component (0-255)
+ * @param {number} g - Green component (0-255)
+ * @param {number} b - Blue component (0-255)
+ */
+function setContrastingIconColor(headerActions, r, g, b) {
+    if (!headerActions) return;
+    
+    // Calculate luminance
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b);
+    headerActions.classList.remove('header-actions--light', 'header-actions--dark');
+    
+    // Add appropriate class based on luminance
+    if (luminance < 140) {
+        headerActions.classList.add('header-actions--light');
+    } else {
+        headerActions.classList.add('header-actions--dark');
+    }
 }
 
 /**
@@ -440,215 +352,51 @@ function updateHeaderActionsBgFromSlide(slideEl) {
 function initStickyNav() {
     const nav = document.querySelector('.main-nav');
     const slider = document.querySelector('.slider-container');
+    const header = document.querySelector('.site-header');
     const announcement = document.querySelector('.announcement-bar');
     
     if (!nav || !slider) return;
     
-    // Get the offset position of the navbar
-    const sliderHeight = slider.offsetHeight;
-    const announcementHeight = announcement ? announcement.offsetHeight : 0;
+    // Get the original height of the navigation
+    const navHeight = nav.offsetHeight;
+    let isSticky = false;
     
-    // When the user scrolls the page, execute the sticky function
+    // Calculate the total scroll threshold (slider + announcement + header height)
+    // We're using getBoundingClientRect().bottom to get the exact position where the slider ends
+    function getScrollThreshold() {
+        return slider.getBoundingClientRect().bottom + window.scrollY;
+    }
+    
+    // Create a placeholder element to prevent content jump
+    const placeholder = document.createElement('div');
+    placeholder.style.height = navHeight + 'px';
+    placeholder.style.display = 'none';
+    nav.parentNode.insertBefore(placeholder, nav.nextSibling);
+    
     window.addEventListener('scroll', function() {
-        const scrollY = window.scrollY || window.pageYOffset;
+        const scrollThreshold = getScrollThreshold();
         
-        // Add the sticky class to the navbar when you reach its scroll position
-        if (scrollY > sliderHeight) {
-            nav.classList.add('sticky-nav');
-            document.body.style.paddingTop = nav.offsetHeight + 'px';
+        if (window.scrollY >= scrollThreshold) {
+            if (!isSticky) {
+                // Show the placeholder to prevent content jump
+                placeholder.style.display = 'block';
+                nav.classList.add('sticky-nav');
+                isSticky = true;
+            }
         } else {
-            // Remove the sticky class when you leave the scroll position
-            nav.classList.remove('sticky-nav');
-            document.body.style.paddingTop = '0';
+            if (isSticky) {
+                // Hide the placeholder
+                placeholder.style.display = 'none';
+                nav.classList.remove('sticky-nav');
+                isSticky = false;
+            }
         }
     });
-}
-
-/**
- * Initialize advanced UI effects
- */
-function initAdvancedEffects() {
-    // Parallax effect for slider
-    initParallaxEffect();
     
-    // Enhanced hover effects
-    initEnhancedHoverEffects();
-    
-    // Loading animations
-    initLoadingAnimations();
-    
-    // Mouse cursor effects
-    initCursorEffects();
-}
-
-/**
- * Initialize parallax scrolling effect
- */
-function initParallaxEffect() {
-    const slider = document.querySelector('.slider-container');
-    if (!slider) return;
-    
-    window.addEventListener('scroll', () => {
-        const scrolled = window.pageYOffset;
-        const parallax = slider.querySelector('.slide.active img');
-        if (parallax) {
-            const speed = 0.5;
-            parallax.style.transform = `translateY(${scrolled * speed}px)`;
+    // Update on window resize
+    window.addEventListener('resize', function() {
+        if (isSticky) {
+            placeholder.style.height = navHeight + 'px';
         }
-    });
-}
-
-/**
- * Initialize enhanced hover effects
- */
-function initEnhancedHoverEffects() {
-    // Collection links tilt effect
-    const collectionLinks = document.querySelectorAll('.collection-link, .featured-link');
-    
-    collectionLinks.forEach(link => {
-        link.addEventListener('mouseenter', function(e) {
-            this.style.transform = 'translateY(-8px) rotateY(5deg)';
-        });
-        
-        link.addEventListener('mouseleave', function(e) {
-            this.style.transform = 'translateY(0) rotateY(0)';
-        });
-        
-        link.addEventListener('mousemove', function(e) {
-            const rect = this.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            const centerX = rect.width / 2;
-            const centerY = rect.height / 2;
-            
-            const rotateX = (y - centerY) / 10;
-            const rotateY = (centerX - x) / 10;
-            
-            this.style.transform = `translateY(-8px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
-        });
-    });
-}
-
-/**
- * Initialize loading animations
- */
-function initLoadingAnimations() {
-    // Add fade-in animation to elements as they come into view
-    const observerOptions = {
-        threshold: 0.1,
-        rootMargin: '0px 0px -50px 0px'
-    };
-    
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.style.opacity = '1';
-                entry.target.style.transform = 'translateY(0)';
-                observer.unobserve(entry.target);
-            }
-        });
-    }, observerOptions);
-    
-    // Observe elements for animation
-    const animatedElements = document.querySelectorAll('.collection-link, .featured-link, .product-item');
-    animatedElements.forEach(el => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(30px)';
-        el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-        observer.observe(el);
-    });
-}
-
-/**
- * Initialize cursor effects
- */
-function initCursorEffects() {
-    // Create custom cursor
-    const cursor = document.createElement('div');
-    cursor.className = 'custom-cursor';
-    document.body.appendChild(cursor);
-    
-    // Track mouse movement
-    document.addEventListener('mousemove', (e) => {
-        cursor.style.left = e.clientX + 'px';
-        cursor.style.top = e.clientY + 'px';
-    });
-    
-    // Add hover effects for interactive elements
-    const interactiveElements = document.querySelectorAll('a, button, .slider-btn, .dot');
-    interactiveElements.forEach(el => {
-        el.addEventListener('mouseenter', () => cursor.classList.add('cursor-hover'));
-        el.addEventListener('mouseleave', () => cursor.classList.remove('cursor-hover'));
-    });
-}
-
-/**
- * Initialize smooth scrolling
- */
-function initSmoothScrolling() {
-    const links = document.querySelectorAll('a[href^="#"]');
-    
-    links.forEach(link => {
-        link.addEventListener('click', (e) => {
-            e.preventDefault();
-            const targetId = link.getAttribute('href');
-            const targetElement = document.querySelector(targetId);
-            
-            if (targetElement) {
-                targetElement.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
-                });
-            }
-        });
-    });
-}
-
-/**
- * Initialize lazy loading for images
- */
-function initLazyLoading() {
-    const images = document.querySelectorAll('img[data-src]');
-    
-    const imageObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const img = entry.target;
-                img.src = img.dataset.src;
-                img.removeAttribute('data-src');
-                imageObserver.unobserve(img);
-            }
-        });
-    });
-    
-    images.forEach(img => imageObserver.observe(img));
-}
-
-/**
- * Initialize interaction feedback
- */
-function initInteractionFeedback() {
-    // Add ripple effect to buttons
-    const buttons = document.querySelectorAll('button, .nav-menu a, .slider-btn');
-    
-    buttons.forEach(button => {
-        button.addEventListener('click', function(e) {
-            const ripple = document.createElement('span');
-            const rect = this.getBoundingClientRect();
-            const size = Math.max(rect.width, rect.height);
-            const x = e.clientX - rect.left - size / 2;
-            const y = e.clientY - rect.top - size / 2;
-            
-            ripple.style.width = ripple.style.height = size + 'px';
-            ripple.style.left = x + 'px';
-            ripple.style.top = y + 'px';
-            ripple.classList.add('ripple');
-            
-            this.appendChild(ripple);
-            
-            setTimeout(() => {
-                ripple.remove();
-            }, 600);
-        });
     });
 }

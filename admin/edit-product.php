@@ -21,13 +21,24 @@ if (!isset($_GET['id']) || empty($_GET['id'])) {
 $product_id = $_GET['id'];
 
 // Get collections for dropdown
-$collections_query = "SELECT DISTINCT collection FROM products ORDER BY collection ASC";
+$collections_query = "SELECT id, name FROM collections ORDER BY name ASC";
 $collections_result = $conn->query($collections_query);
 $collections = [];
 
-if ($collections_result->num_rows > 0) {
+if ($collections_result && $collections_result->num_rows > 0) {
     while($row = $collections_result->fetch_assoc()) {
-        $collections[] = $row['collection'];
+        $collections[] = $row;
+    }
+}
+
+// Get categories for dropdown
+$categories_query = "SELECT id, name FROM categories ORDER BY name ASC";
+$categories_result = $conn->query($categories_query);
+$categories = [];
+
+if ($categories_result && $categories_result->num_rows > 0) {
+    while($row = $categories_result->fetch_assoc()) {
+        $categories[] = $row;
     }
 }
 
@@ -53,7 +64,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $description = $_POST['description'];
     $regular_price = $_POST['regular_price'];
     $sale_price = $_POST['sale_price'] ?: null;
-    $collection = $_POST['collection'];
+    $collection_id = intval($_POST['collection']);
+    $category_id = intval($_POST['category']);
     $stock_quantity = $_POST['stock_quantity'];
     $is_new = isset($_POST['is_new']) ? 1 : 0;
     $is_featured = isset($_POST['is_featured']) ? 1 : 0;
@@ -123,7 +135,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         regular_price = ?, 
                         sale_price = ?, 
                         image = ?, 
-                        collection = ?, 
+                        collection_id = ?, 
+                        category_id = ?,
                         stock_quantity = ?, 
                         is_new = ?, 
                         is_featured = ?, 
@@ -131,17 +144,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         WHERE id = ?";
         
         $stmt = $conn->prepare($update_query);
-        $stmt->bind_param("sssddssiiis", $name, $sku, $description, $regular_price, $sale_price, $image_path, $collection, $stock_quantity, $is_new, $is_featured, $product_id);
         
-        if ($stmt->execute()) {
-            // Redirect to products page with success message
-            header("Location: products.php?success=Product updated successfully!");
-            exit;
+        if ($stmt) {
+            $stmt->bind_param("sssddsiiiiis", $name, $sku, $description, $regular_price, $sale_price, $image_path, $collection_id, $category_id, $stock_quantity, $is_new, $is_featured, $product_id);
+            
+            if ($stmt->execute()) {
+                // Redirect to products page with success message
+                header("Location: products.php?success=Product updated successfully!");
+                exit;
+            } else {
+                $error_message = "Error updating product: " . $stmt->error;
+            }
         } else {
-            $error_message = "Error: " . $stmt->error;
+            $error_message = "Error preparing statement: " . $conn->error;
         }
     }
 }
+
 ?>
 
 <!DOCTYPE html>
@@ -603,20 +622,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <select id="collection" name="collection" class="form-control" required>
                                 <option value="">Select Collection</option>
                                 <?php foreach($collections as $collection): ?>
-                                    <option value="<?php echo $collection; ?>" <?php echo ($product['collection'] === $collection) ? 'selected' : ''; ?>><?php echo $collection; ?></option>
+                                    <option value="<?php echo $collection['id']; ?>" <?php echo ($product['collection_id'] == $collection['id']) ? 'selected' : ''; ?>><?php echo $collection['name']; ?></option>
                                 <?php endforeach; ?>
-                                <option value="New Arrival" <?php echo ($product['collection'] === 'New Arrival') ? 'selected' : ''; ?>>New Arrival</option>
-                                <option value="Best Selling" <?php echo ($product['collection'] === 'Best Selling') ? 'selected' : ''; ?>>Best Selling</option>
-                                <option value="Premium Suede" <?php echo ($product['collection'] === 'Premium Suede') ? 'selected' : ''; ?>>Premium Suede</option>
-                                <option value="Limited Edition" <?php echo ($product['collection'] === 'Limited Edition') ? 'selected' : ''; ?>>Limited Edition</option>
-                                <option value="Daily Deals" <?php echo ($product['collection'] === 'Daily Deals') ? 'selected' : ''; ?>>Daily Deals</option>
-                                <option value="other">Other (New Collection)</option>
                             </select>
                         </div>
                         
-                        <div class="form-group" id="newCollectionGroup" style="display: none;">
-                            <label for="new_collection">New Collection Name *</label>
-                            <input type="text" id="new_collection" name="new_collection" class="form-control">
+                        <div class="form-group">
+                            <label for="category">Category *</label>
+                            <select id="category" name="category" class="form-control" required>
+                                <option value="">Select Category</option>
+                                <?php foreach($categories as $category): ?>
+                                    <option value="<?php echo $category['id']; ?>" <?php echo ($product['category_id'] == $category['id']) ? 'selected' : ''; ?>><?php echo $category['name']; ?></option>
+                                <?php endforeach; ?>
+                            </select>
                         </div>
                     </div>
                     
@@ -694,20 +712,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
                 `;
                 <?php endif; ?>
-            }
-        });
-        
-        // Show/hide new collection field
-        document.getElementById('collection').addEventListener('change', function() {
-            const newCollectionGroup = document.getElementById('newCollectionGroup');
-            const newCollectionInput = document.getElementById('new_collection');
-            
-            if (this.value === 'other') {
-                newCollectionGroup.style.display = 'block';
-                newCollectionInput.setAttribute('required', 'required');
-            } else {
-                newCollectionGroup.style.display = 'none';
-                newCollectionInput.removeAttribute('required');
             }
         });
         
