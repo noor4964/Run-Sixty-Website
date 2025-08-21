@@ -46,5 +46,6 @@
 
     <!-- Scripts -->
     <script src="js/main.js"></script>
+    <script src="js/featured-collection.js"></script>
 </body>
 </html>

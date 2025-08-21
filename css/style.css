@@ -374,6 +374,7 @@ ul {
     background: var(--gradient-secondary);
     color: var(--primary-color);
     animation: pulse 2s infinite;
+    margin-left: 12px; /* move slightly right while staying inline */
 }
 
 @keyframes pulse {

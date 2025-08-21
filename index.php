@@ -114,9 +114,10 @@
     <div class="main-content">
         <div class="section-title">
             <h2>FEATURED COLLECTION</h2>
+            <p>Discover our exclusive selection of premium headgear designed for style and performance</p>
         </div>
 
-        <div class="products-grid">
+        <div class="products-grid featured-grid">
     <?php
     // Include database connection if not already included
     if (!isset($conn)) {
@@ -149,9 +150,9 @@
             
             // Display product
     ?>
-            <div class="product-card">
+            <div class="product-card featured-card stagger-animation">
                 <?php if (!empty($discount)): ?>
-                <div class="product-badge discount-badge"><?php echo $discount; ?></div>
+                <div class="product-badge discount-badge"><?php echo $discount; ?> OFF</div>
                 <?php endif; ?>
                 
                 <?php if ($product['is_new']): ?>
@@ -162,20 +163,22 @@
                     <div class="product-image">
                         <img src="<?php echo $image_path; ?>" alt="<?php echo htmlspecialchars($product['name']); ?>">
                     </div>
-                    <h3 class="product-name"><?php echo htmlspecialchars($product['name']); ?></h3>
-                    <div class="product-pricing">
-                        <?php if (!empty($product['sale_price'])): ?>
-                        <span class="sale-price">৳<?php echo number_format($product['sale_price']); ?></span>
-                        <span class="regular-price">৳<?php echo number_format($product['regular_price']); ?></span>
-                        <?php else: ?>
-                        <span class="regular-price only-price">৳<?php echo number_format($product['regular_price']); ?></span>
-                        <?php endif; ?>
+                    <div class="product-details">
+                        <h3 class="product-name"><?php echo htmlspecialchars($product['name']); ?></h3>
+                        <div class="product-pricing">
+                            <?php if (!empty($product['sale_price'])): ?>
+                            <span class="sale-price">৳<?php echo number_format($product['sale_price']); ?></span>
+                            <span class="regular-price">৳<?php echo number_format($product['regular_price']); ?></span>
+                            <?php else: ?>
+                            <span class="regular-price only-price">৳<?php echo number_format($product['regular_price']); ?></span>
+                            <?php endif; ?>
+                        </div>
+                        <div class="product-actions">
+                            <a href="#" class="btn-add-to-cart" data-product-id="<?php echo $product['id']; ?>">ADD TO CART</a>
+                            <a href="#" class="btn-quick-view" data-product-id="<?php echo $product['id']; ?>">QUICK VIEW</a>
+                        </div>
                     </div>
                 </a>
-                <div class="product-actions">
-                    <a href="#" class="btn-add-to-cart" data-product-id="<?php echo $product['id']; ?>">ADD TO CART</a>
-                    <a href="#" class="btn-quick-view" data-product-id="<?php echo $product['id']; ?>">QUICK VIEW</a>
-                </div>
             </div>
     <?php
         }
@@ -186,6 +189,11 @@
     ?>
         </div>
     </div>
+    <div class="wave-container">
+        <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+            <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" class="shape-fill"></path>
+        </svg>
+    </div>
 </div>
 
 <!-- New Arrivals Section -->
@@ -193,9 +201,10 @@
     <div class="main-content">
         <div class="section-title">
             <h2>NEW ARRIVALS</h2>
+            <p>Discover our latest additions designed with innovation and style</p>
         </div>
 
-        <div class="products-grid">
+        <div class="products-grid featured-grid">
         <?php
         // Get new arrival products from database
         $query = "SELECT p.id, p.name, p.regular_price, p.sale_price, p.image, p.is_new 
@@ -221,9 +230,9 @@
                 // Product URL
                 $product_url = 'product.php?id=' . $product['id'];
         ?>
-                <div class="product-card">
+                <div class="product-card featured-card stagger-animation">
                     <?php if (!empty($discount)): ?>
-                    <div class="product-badge discount-badge"><?php echo $discount; ?></div>
+                    <div class="product-badge discount-badge"><?php echo $discount; ?> OFF</div>
                     <?php endif; ?>
                     
                     <div class="product-badge new-badge">NEW</div>
@@ -232,20 +241,22 @@
                         <div class="product-image">
                             <img src="<?php echo $image_path; ?>" alt="<?php echo htmlspecialchars($product['name']); ?>">
                         </div>
-                        <h3 class="product-name"><?php echo htmlspecialchars($product['name']); ?></h3>
-                        <div class="product-pricing">
-                            <?php if (!empty($product['sale_price'])): ?>
-                            <span class="sale-price">৳<?php echo number_format($product['sale_price']); ?></span>
-                            <span class="regular-price">৳<?php echo number_format($product['regular_price']); ?></span>
-                            <?php else: ?>
-                            <span class="regular-price only-price">৳<?php echo number_format($product['regular_price']); ?></span>
-                            <?php endif; ?>
+                        <div class="product-details">
+                            <h3 class="product-name"><?php echo htmlspecialchars($product['name']); ?></h3>
+                            <div class="product-pricing">
+                                <?php if (!empty($product['sale_price'])): ?>
+                                <span class="sale-price">৳<?php echo number_format($product['sale_price']); ?></span>
+                                <span class="regular-price">৳<?php echo number_format($product['regular_price']); ?></span>
+                                <?php else: ?>
+                                <span class="regular-price only-price">৳<?php echo number_format($product['regular_price']); ?></span>
+                                <?php endif; ?>
+                            </div>
+                            <div class="product-actions">
+                                <a href="#" class="btn-add-to-cart" data-product-id="<?php echo $product['id']; ?>">ADD TO CART</a>
+                                <a href="#" class="btn-quick-view" data-product-id="<?php echo $product['id']; ?>">QUICK VIEW</a>
+                            </div>
                         </div>
                     </a>
-                    <div class="product-actions">
-                        <a href="#" class="btn-add-to-cart" data-product-id="<?php echo $product['id']; ?>">ADD TO CART</a>
-                        <a href="#" class="btn-quick-view" data-product-id="<?php echo $product['id']; ?>">QUICK VIEW</a>
-                    </div>
                 </div>
         <?php
             }
@@ -256,6 +267,11 @@
         ?>
         </div>
     </div>
+    <div class="wave-container">
+        <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+            <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" class="shape-fill"></path>
+        </svg>
+    </div>
 </div>
 
 <!-- Best Sellers Section -->
@@ -263,9 +279,10 @@
     <div class="main-content">
         <div class="section-title">
             <h2>BEST SELLERS</h2>
+            <p>Our most popular products loved by customers worldwide</p>
         </div>
 
-        <div class="products-grid">
+        <div class="products-grid featured-grid">
         <?php
         // Get best selling products from database
         // We'll base it on products from "Best Selling" collection (ID 2 in our setup)
@@ -294,29 +311,31 @@
                 // Product URL
                 $product_url = 'product.php?id=' . $product['id'];
         ?>
-                <div class="product-card">
+                <div class="product-card featured-card stagger-animation">
                     <?php if (!empty($discount)): ?>
-                    <div class="product-badge discount-badge"><?php echo $discount; ?></div>
+                    <div class="product-badge discount-badge"><?php echo $discount; ?> OFF</div>
                     <?php endif; ?>
                     
                     <a href="<?php echo $product_url; ?>" class="product-link">
                         <div class="product-image">
                             <img src="<?php echo $image_path; ?>" alt="<?php echo htmlspecialchars($product['name']); ?>">
                         </div>
-                        <h3 class="product-name"><?php echo htmlspecialchars($product['name']); ?></h3>
-                        <div class="product-pricing">
-                            <?php if (!empty($product['sale_price'])): ?>
-                            <span class="sale-price">৳<?php echo number_format($product['sale_price']); ?></span>
-                            <span class="regular-price">৳<?php echo number_format($product['regular_price']); ?></span>
-                            <?php else: ?>
-                            <span class="regular-price only-price">৳<?php echo number_format($product['regular_price']); ?></span>
-                            <?php endif; ?>
+                        <div class="product-details">
+                            <h3 class="product-name"><?php echo htmlspecialchars($product['name']); ?></h3>
+                            <div class="product-pricing">
+                                <?php if (!empty($product['sale_price'])): ?>
+                                <span class="sale-price">৳<?php echo number_format($product['sale_price']); ?></span>
+                                <span class="regular-price">৳<?php echo number_format($product['regular_price']); ?></span>
+                                <?php else: ?>
+                                <span class="regular-price only-price">৳<?php echo number_format($product['regular_price']); ?></span>
+                                <?php endif; ?>
+                            </div>
+                            <div class="product-actions">
+                                <a href="#" class="btn-add-to-cart" data-product-id="<?php echo $product['id']; ?>">ADD TO CART</a>
+                                <a href="#" class="btn-quick-view" data-product-id="<?php echo $product['id']; ?>">QUICK VIEW</a>
+                            </div>
                         </div>
                     </a>
-                    <div class="product-actions">
-                        <a href="#" class="btn-add-to-cart" data-product-id="<?php echo $product['id']; ?>">ADD TO CART</a>
-                        <a href="#" class="btn-quick-view" data-product-id="<?php echo $product['id']; ?>">QUICK VIEW</a>
-                    </div>
                 </div>
         <?php
             }
@@ -326,6 +345,11 @@
         }
         ?>
         </div>
+    </div>
+    <div class="wave-container">
+        <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+            <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" class="shape-fill"></path>
+        </svg>
     </div>
 </div>
 </div>
