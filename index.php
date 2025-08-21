@@ -5,9 +5,9 @@
     <!-- Logo and Actions Bar -->
     <div class="slider-header">
         <div class="logo">
-            <a href="index.php">
-                <img src="images/logo.png" alt="Head Gear Logo">
-            </a>
+            <!-- <a href="index.php">
+                <img src="images/logo.png" alt="Run Sixty3 Logo">
+            </a> -->
         </div>
         <div class="header-actions">
             <a href="#" class="search-icon">
@@ -54,21 +54,23 @@
 <nav class="main-nav">
     <ul class="nav-menu">
         <li><a href="index.php" class="active">HOME</a></li>
-        <li><a href="#" class="daily-deals"><i class="fas fa-bolt"></i> DAILY DEALS</a></li>
-        <li><a href="#">NEW ARRIVAL!</a></li>
-        <li><a href="#">LIMITED EDITION</a></li>
-        <li><a href="#">BEST SELLING</a></li>
-        <li><a href="#">AVAILABLE CAPS</a></li>
+        <li><a href="#" class="daily-deals"><i class="fas fa-bolt"></i> FLASH SALES</a></li>
+        <li><a href="#">NEW ARRIVALS</a></li>
+        <li><a href="#">PREMIUM COLLECTION</a></li>
+        <li><a href="#">BEST SELLERS</a></li>
+        <li><a href="#">RUNNING GEAR</a></li>
         <li class="dropdown">
-            <a href="#" class="dropdown-toggle">COLLECTIONS ▼</a>
+            <a href="#" class="dropdown-toggle">CATEGORIES ▼</a>
             <ul class="dropdown-menu">
-                <li><a href="#">Premium Suede</a></li>
-                <li><a href="#">Premium Curved Visor</a></li>
-                <li><a href="#">3D Patch Premium</a></li>
-                <li><a href="#">Pastel Pulse</a></li>
-                <li><a href="#">Daily Deals</a></li>
-                <li><a href="#">Dignified Collection</a></li>
-                <li><a href="#">High Crown Collection</a></li>
+                <li><a href="#">Performance Footwear</a></li>
+                <li><a href="#">Elite Training Apparel</a></li>
+                <li><a href="#">Performance Accessories</a></li>
+                <li><a href="#">Training Equipment</a></li>
+                <li><a href="#">Nutrition Products</a></li>
+                <li><a href="#">Recovery Gear</a></li>
+                <li><a href="#">Limited Editions</a></li>
+                <li><a href="#">Athleisure Collection</a></li>
+                <li><a href="#">Marathon Series</a></li>
             </ul>
         </li>
         <li><a href="#">TRACK ORDER</a></li>
@@ -116,115 +118,216 @@
 
         <div class="products-grid">
     <?php
-    // Sample product data - in a real application, this would come from a database
-    $products = [
-        [
-            'id' => 1,
-            'name' => 'HEAD GEAR OFF THE GRID TRUCKER CAP',
-            'image' => 'images/products/off-the-grid-trucker-cap.jpg',
-            'regular_price' => 1300,
-            'sale_price' => 1000,
-            'discount' => '23%',
-            'new' => true,
-            'url' => '#'
-        ],
-        [
-            'id' => 2,
-            'name' => 'HEAD GEAR CTRL+ME TRUCKER CAP',
-            'image' => 'images/products/ctrl-me-trucker-cap.jpg',
-            'regular_price' => 1300,
-            'sale_price' => 1000,
-            'discount' => '23%',
-            'new' => true,
-            'url' => '#'
-        ],
-        [
-            'id' => 3,
-            'name' => 'HEAD GEAR REBEL TRUCKER CAP',
-            'image' => 'images/products/rebel-trucker-cap.jpg',
-            'regular_price' => 1300,
-            'sale_price' => 1000,
-            'discount' => '23%',
-            'new' => true,
-            'url' => '#'
-        ],
-        [
-            'id' => 4,
-            'name' => 'HEAD GEAR HYPE TRUCKER CAP',
-            'image' => 'images/products/hype-trucker-cap.jpg',
-            'regular_price' => 1300,
-            'sale_price' => 1000,
-            'discount' => '23%',
-            'new' => true,
-            'url' => '#'
-        ],
-        [
-            'id' => 5,
-            'name' => 'HEAD GEAR NINJA TRUCKER CAP',
-            'image' => 'images/products/ninja-trucker-cap.jpg',
-            'regular_price' => 1400,
-            'sale_price' => 1100,
-            'discount' => '21%',
-            'new' => true,
-            'url' => '#'
-        ],
-        [
-            'id' => 6,
-            'name' => 'HEAD GEAR OFF WHITE AND CHOCOLATE STRUCTURED CAP',
-            'image' => 'images/products/off-white-chocolate-structured-cap.jpg',
-            'regular_price' => 1200,
-            'sale_price' => 1000,
-            'discount' => '16%',
-            'new' => true,
-            'url' => '#'
-        ],
-        [
-            'id' => 7,
-            'name' => 'HEAD GEAR OFF WHITE AND SKY BLUE STRUCTURED CAP',
-            'image' => 'images/products/off-white-sky-blue-structured-cap.jpg',
-            'regular_price' => 1200,
-            'sale_price' => 1000,
-            'discount' => '16%',
-            'new' => true,
-            'url' => '#'
-        ],
-        [
-            'id' => 8,
-            'name' => 'HEAD GEAR OFF WHITE AND OLIVE STRUCTURED CAP',
-            'image' => 'images/products/off-white-olive-structured-cap.jpg',
-            'regular_price' => 1200,
-            'sale_price' => 1000,
-            'discount' => '16%',
-            'new' => true,
-            'url' => '#'
-        ]
-    ];
+    // Include database connection if not already included
+    if (!isset($conn)) {
+        require_once 'includes/db_connection.php';
+    }
     
-    // Display products
-    foreach ($products as $product) {
-        echo '<div class="product-card">';
-        echo '<a href="' . $product['url'] . '">';
-        
-        echo '<div class="product-image">';
-        echo '<img src="' . $product['image'] . '" alt="' . $product['name'] . '">';
-        if ($product['new']) {
-            echo '<span class="product-badge">New</span>';
+    // Get featured products from database
+    $query = "SELECT p.id, p.name, p.regular_price, p.sale_price, p.image, p.is_new, p.is_featured 
+              FROM products p 
+              WHERE p.status = 'active' AND p.is_featured = 1 
+              ORDER BY p.created_at DESC 
+              LIMIT 8";
+    
+    $result = $conn->query($query);
+    
+    // If we have products, display them
+    if ($result && $result->num_rows > 0) {
+        while($product = $result->fetch_assoc()) {
+            // Calculate discount percentage if there's a sale price
+            $discount = '';
+            if (!empty($product['sale_price']) && $product['sale_price'] < $product['regular_price']) {
+                $discount = round(100 - (($product['sale_price'] / $product['regular_price']) * 100)) . '%';
+            }
+            
+            // Use default image if none is set
+            $image_path = !empty($product['image']) ? $product['image'] : 'images/products/default.jpg';
+            
+            // Product URL
+            $product_url = 'product.php?id=' . $product['id'];
+            
+            // Display product
+    ?>
+            <div class="product-card">
+                <?php if (!empty($discount)): ?>
+                <div class="product-badge discount-badge"><?php echo $discount; ?></div>
+                <?php endif; ?>
+                
+                <?php if ($product['is_new']): ?>
+                <div class="product-badge new-badge">NEW</div>
+                <?php endif; ?>
+                
+                <a href="<?php echo $product_url; ?>" class="product-link">
+                    <div class="product-image">
+                        <img src="<?php echo $image_path; ?>" alt="<?php echo htmlspecialchars($product['name']); ?>">
+                    </div>
+                    <h3 class="product-name"><?php echo htmlspecialchars($product['name']); ?></h3>
+                    <div class="product-pricing">
+                        <?php if (!empty($product['sale_price'])): ?>
+                        <span class="sale-price">৳<?php echo number_format($product['sale_price']); ?></span>
+                        <span class="regular-price">৳<?php echo number_format($product['regular_price']); ?></span>
+                        <?php else: ?>
+                        <span class="regular-price only-price">৳<?php echo number_format($product['regular_price']); ?></span>
+                        <?php endif; ?>
+                    </div>
+                </a>
+                <div class="product-actions">
+                    <a href="#" class="btn-add-to-cart" data-product-id="<?php echo $product['id']; ?>">ADD TO CART</a>
+                    <a href="#" class="btn-quick-view" data-product-id="<?php echo $product['id']; ?>">QUICK VIEW</a>
+                </div>
+            </div>
+    <?php
         }
-        echo '</div>';
-        
-        echo '<div class="product-info">';
-        echo '<h3 class="product-title">' . $product['name'] . '</h3>';
-        echo '<div class="product-price">';
-        echo '<span class="regular-price">Regular price Tk ' . $product['regular_price'] . '</span>';
-        echo '<span class="sale-price">now Tk ' . $product['sale_price'] . '</span>';
-        echo '<span class="discount">' . $product['discount'] . ' Flat</span>';
-        echo '</div>';
-        echo '</div>';
-        
-        echo '</a>';
-        echo '</div>';
+    } else {
+        // No products found
+        echo '<p class="no-products">No featured products available at this moment.</p>';
     }
     ?>
+        </div>
+    </div>
+</div>
+
+<!-- New Arrivals Section -->
+<div class="featured-section new-arrivals">
+    <div class="main-content">
+        <div class="section-title">
+            <h2>NEW ARRIVALS</h2>
+        </div>
+
+        <div class="products-grid">
+        <?php
+        // Get new arrival products from database
+        $query = "SELECT p.id, p.name, p.regular_price, p.sale_price, p.image, p.is_new 
+                FROM products p 
+                WHERE p.status = 'active' AND p.is_new = 1 
+                ORDER BY p.created_at DESC 
+                LIMIT 4";
+        
+        $result = $conn->query($query);
+        
+        // If we have products, display them
+        if ($result && $result->num_rows > 0) {
+            while($product = $result->fetch_assoc()) {
+                // Calculate discount percentage if there's a sale price
+                $discount = '';
+                if (!empty($product['sale_price']) && $product['sale_price'] < $product['regular_price']) {
+                    $discount = round(100 - (($product['sale_price'] / $product['regular_price']) * 100)) . '%';
+                }
+                
+                // Use default image if none is set
+                $image_path = !empty($product['image']) ? $product['image'] : 'images/products/default.jpg';
+                
+                // Product URL
+                $product_url = 'product.php?id=' . $product['id'];
+        ?>
+                <div class="product-card">
+                    <?php if (!empty($discount)): ?>
+                    <div class="product-badge discount-badge"><?php echo $discount; ?></div>
+                    <?php endif; ?>
+                    
+                    <div class="product-badge new-badge">NEW</div>
+                    
+                    <a href="<?php echo $product_url; ?>" class="product-link">
+                        <div class="product-image">
+                            <img src="<?php echo $image_path; ?>" alt="<?php echo htmlspecialchars($product['name']); ?>">
+                        </div>
+                        <h3 class="product-name"><?php echo htmlspecialchars($product['name']); ?></h3>
+                        <div class="product-pricing">
+                            <?php if (!empty($product['sale_price'])): ?>
+                            <span class="sale-price">৳<?php echo number_format($product['sale_price']); ?></span>
+                            <span class="regular-price">৳<?php echo number_format($product['regular_price']); ?></span>
+                            <?php else: ?>
+                            <span class="regular-price only-price">৳<?php echo number_format($product['regular_price']); ?></span>
+                            <?php endif; ?>
+                        </div>
+                    </a>
+                    <div class="product-actions">
+                        <a href="#" class="btn-add-to-cart" data-product-id="<?php echo $product['id']; ?>">ADD TO CART</a>
+                        <a href="#" class="btn-quick-view" data-product-id="<?php echo $product['id']; ?>">QUICK VIEW</a>
+                    </div>
+                </div>
+        <?php
+            }
+        } else {
+            // No products found
+            echo '<p class="no-products">No new arrivals available at this moment.</p>';
+        }
+        ?>
+        </div>
+    </div>
+</div>
+
+<!-- Best Sellers Section -->
+<div class="featured-section best-sellers">
+    <div class="main-content">
+        <div class="section-title">
+            <h2>BEST SELLERS</h2>
+        </div>
+
+        <div class="products-grid">
+        <?php
+        // Get best selling products from database
+        // We'll base it on products from "Best Selling" collection (ID 2 in our setup)
+        $best_selling_collection_id = 2; // Update this based on your actual collection ID
+        
+        $query = "SELECT p.id, p.name, p.regular_price, p.sale_price, p.image 
+                FROM products p 
+                WHERE p.status = 'active' AND p.collection_id = $best_selling_collection_id
+                ORDER BY p.created_at DESC 
+                LIMIT 4";
+        
+        $result = $conn->query($query);
+        
+        // If we have products, display them
+        if ($result && $result->num_rows > 0) {
+            while($product = $result->fetch_assoc()) {
+                // Calculate discount percentage if there's a sale price
+                $discount = '';
+                if (!empty($product['sale_price']) && $product['sale_price'] < $product['regular_price']) {
+                    $discount = round(100 - (($product['sale_price'] / $product['regular_price']) * 100)) . '%';
+                }
+                
+                // Use default image if none is set
+                $image_path = !empty($product['image']) ? $product['image'] : 'images/products/default.jpg';
+                
+                // Product URL
+                $product_url = 'product.php?id=' . $product['id'];
+        ?>
+                <div class="product-card">
+                    <?php if (!empty($discount)): ?>
+                    <div class="product-badge discount-badge"><?php echo $discount; ?></div>
+                    <?php endif; ?>
+                    
+                    <a href="<?php echo $product_url; ?>" class="product-link">
+                        <div class="product-image">
+                            <img src="<?php echo $image_path; ?>" alt="<?php echo htmlspecialchars($product['name']); ?>">
+                        </div>
+                        <h3 class="product-name"><?php echo htmlspecialchars($product['name']); ?></h3>
+                        <div class="product-pricing">
+                            <?php if (!empty($product['sale_price'])): ?>
+                            <span class="sale-price">৳<?php echo number_format($product['sale_price']); ?></span>
+                            <span class="regular-price">৳<?php echo number_format($product['regular_price']); ?></span>
+                            <?php else: ?>
+                            <span class="regular-price only-price">৳<?php echo number_format($product['regular_price']); ?></span>
+                            <?php endif; ?>
+                        </div>
+                    </a>
+                    <div class="product-actions">
+                        <a href="#" class="btn-add-to-cart" data-product-id="<?php echo $product['id']; ?>">ADD TO CART</a>
+                        <a href="#" class="btn-quick-view" data-product-id="<?php echo $product['id']; ?>">QUICK VIEW</a>
+                    </div>
+                </div>
+        <?php
+            }
+        } else {
+            // No products found
+            echo '<p class="no-products">No best sellers available at this moment.</p>';
+        }
+        ?>
+        </div>
+    </div>
+</div>
 </div>
 
 <div class="view-all-container">

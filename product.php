@@ -3,20 +3,51 @@
 require_once 'includes/config.php';
 
 // Get product ID from URL
-$product_id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+$product_id = isset($_GET['id']) ? (int)$_GET['id'] : 1;
 
-// Fetch product details
-$product = getProduct($product_id);
-
-// If product not found, redirect to homepage
-if (!$product) {
-    header('Location: index.php');
-    exit;
-}
+// Use mock product data instead of database query
+$product = getMockProduct($product_id);
 
 // Include header
 include 'header.php';
 ?>
+
+<!-- Product Header with Logo and Cart -->
+<div class="product-header">
+    <div class="logo">
+        <a href="index.php">
+            <img src="images/logo.png" alt="Run Sixty3 Logo">
+        </a>
+    </div>
+    <div class="header-actions">
+        <a href="#" class="search-icon">
+            <i class="fas fa-search"></i>
+        </a>
+        <a href="#" class="cart-icon">
+            <i class="fas fa-shopping-cart"></i>
+        </a>
+    </div>
+</div>
+
+<!-- Navigation -->
+<nav class="main-nav product-nav">
+    <ul class="nav-menu">
+        <li><a href="index.php">HOME</a></li>
+        <li><a href="#" class="daily-deals"><i class="fas fa-bolt"></i> FLASH SALES</a></li>
+        <li><a href="#">NEW ARRIVALS</a></li>
+        <li><a href="#">PREMIUM COLLECTION</a></li>
+        <li><a href="#">BEST SELLERS</a></li>
+        <li><a href="#">RUNNING GEAR</a></li>
+        <li class="dropdown">
+            <a href="#" class="dropdown-toggle">CATEGORIES ▼</a>
+            <ul class="dropdown-menu">
+                <li><a href="#">Performance Footwear</a></li>
+                <li><a href="#">Elite Training Apparel</a></li>
+                <li><a href="#">Performance Accessories</a></li>
+            </ul>
+        </li>
+    </ul>
+</nav>
 
 <div class="product-detail-container">
     <div class="product-detail">
@@ -100,16 +131,8 @@ include 'header.php';
     </div>
     
     <?php
-    // Get related products
-    $related_products = getProducts(4, $product['collection']);
-    
-    // Remove current product from related products
-    foreach($related_products as $key => $related_product) {
-        if ($related_product['id'] == $product['id']) {
-            unset($related_products[$key]);
-            break;
-        }
-    }
+    // Get mock related products
+    $related_products = getMockRelatedProducts(3, $product['collection'], $product['id']);
     
     // If we have related products, display them
     if (count($related_products) > 0):
@@ -155,6 +178,15 @@ include 'header.php';
     document.addEventListener('DOMContentLoaded', function() {
         const mainImage = document.querySelector('.main-image img');
         const thumbnails = document.querySelectorAll('.thumbnail img');
+        
+        // Handle missing images
+        document.querySelectorAll('img').forEach(img => {
+            img.onerror = function() {
+                // Replace with a placeholder image or set a background color
+                this.src = 'data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%22500%22%20height%3D%22500%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20500%20500%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cstyle%20type%3D%22text%2Fcss%22%3E%23holder_188f2b6361e%20text%20%7B%20fill%3A%23333%3Bfont-weight%3Anormal%3Bfont-family%3AHelvetica%2C%20monospace%3Bfont-size%3A25pt%20%7D%20%3C%2Fstyle%3E%3C%2Fdefs%3E%3Cg%20id%3D%22holder_188f2b6361e%22%3E%3Crect%20width%3D%22500%22%20height%3D%22500%22%20fill%3D%22%23555%22%3E%3C%2Frect%3E%3Cg%3E%3Ctext%20x%3D%22166.9140625%22%20y%3D%22261.1%22%3ERun%20Sixty3%20Gear%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E';
+                this.parentElement.classList.add('placeholder-image');
+            };
+        });
         
         // Click event for thumbnails
         thumbnails.forEach(thumbnail => {
@@ -215,6 +247,11 @@ include 'header.php';
             // For this demo, just show an alert
             alert('Redirecting to checkout...');
         });
+        
+        // Mark first thumbnail as active
+        if (thumbnails.length > 0) {
+            thumbnails[0].parentElement.classList.add('active');
+        }
     });
 </script>
 

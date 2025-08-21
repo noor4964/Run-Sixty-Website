@@ -1,5 +1,5 @@
 /**
- * Main JavaScript file for HeadGear Website Clone
+ * Main JavaScript file for Run Sixty3 Website
  */
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -17,6 +17,18 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Dynamic header background based on banner image
     initDynamicHeaderBackground();
+    
+    // Advanced UI enhancements
+    initAdvancedEffects();
+    
+    // Smooth scrolling for all internal links
+    initSmoothScrolling();
+    
+    // Performance optimization - lazy loading
+    initLazyLoading();
+    
+    // Enhanced user interaction feedback
+    initInteractionFeedback();
 });
 
 /**
@@ -97,13 +109,99 @@ function initSlider() {
 function initMobileMenu() {
     const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
     const navMenu = document.querySelector('.nav-menu');
+    const body = document.body;
     
     if (!mobileMenuBtn || !navMenu) return;
     
-    mobileMenuBtn.addEventListener('click', function() {
-        navMenu.classList.toggle('active');
-        mobileMenuBtn.classList.toggle('active');
+    // Create mobile overlay
+    const overlay = document.createElement('div');
+    overlay.className = 'mobile-overlay';
+    body.appendChild(overlay);
+    
+    // Toggle mobile menu
+    function toggleMobileMenu() {
+        const isActive = navMenu.classList.contains('active');
+        
+        if (isActive) {
+            navMenu.classList.remove('active');
+            mobileMenuBtn.classList.remove('active');
+            overlay.classList.remove('active');
+            body.style.overflow = 'auto';
+        } else {
+            navMenu.classList.add('active');
+            mobileMenuBtn.classList.add('active');
+            overlay.classList.add('active');
+            body.style.overflow = 'hidden';
+        }
+    }
+    
+    // Event listeners
+    mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+    overlay.addEventListener('click', toggleMobileMenu);
+    
+    // Close menu when clicking on nav links
+    const navLinks = navMenu.querySelectorAll('a');
+    navLinks.forEach(link => {
+        link.addEventListener('click', () => {
+            if (navMenu.classList.contains('active')) {
+                toggleMobileMenu();
+            }
+        });
     });
+    
+    // Enhanced mobile menu button animation
+    mobileMenuBtn.innerHTML = `
+        <span class="menu-line"></span>
+        <span class="menu-line"></span>
+        <span class="menu-line"></span>
+    `;
+    
+    // Add CSS for mobile menu button animation
+    const style = document.createElement('style');
+    style.textContent = `
+        .mobile-menu-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1002;
+            width: 30px;
+            height: 30px;
+            background: rgba(0,0,0,0.8);
+            border-radius: 4px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .mobile-menu-btn:hover {
+            background: rgba(0,0,0,0.9);
+            transform: scale(1.1);
+        }
+        
+        .menu-line {
+            display: block;
+            width: 18px;
+            height: 2px;
+            background: white;
+            margin: 4px auto;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            transform-origin: center;
+        }
+        
+        .mobile-menu-btn.active .menu-line:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+        
+        .mobile-menu-btn.active .menu-line:nth-child(2) {
+            opacity: 0;
+        }
+        
+        .mobile-menu-btn.active .menu-line:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -6px);
+        }
+    `;
+    document.head.appendChild(style);
 }
 
 /**
@@ -342,14 +440,12 @@ function updateHeaderActionsBgFromSlide(slideEl) {
 function initStickyNav() {
     const nav = document.querySelector('.main-nav');
     const slider = document.querySelector('.slider-container');
-    const header = document.querySelector('.site-header');
     const announcement = document.querySelector('.announcement-bar');
     
     if (!nav || !slider) return;
     
     // Get the offset position of the navbar
     const sliderHeight = slider.offsetHeight;
-    const headerHeight = header ? header.offsetHeight : 0;
     const announcementHeight = announcement ? announcement.offsetHeight : 0;
     
     // When the user scrolls the page, execute the sticky function
@@ -357,13 +453,202 @@ function initStickyNav() {
         const scrollY = window.scrollY || window.pageYOffset;
         
         // Add the sticky class to the navbar when you reach its scroll position
-        if (scrollY > sliderHeight - headerHeight) {
-            nav.classList.add('sticky');
+        if (scrollY > sliderHeight) {
+            nav.classList.add('sticky-nav');
             document.body.style.paddingTop = nav.offsetHeight + 'px';
         } else {
             // Remove the sticky class when you leave the scroll position
-            nav.classList.remove('sticky');
+            nav.classList.remove('sticky-nav');
             document.body.style.paddingTop = '0';
         }
+    });
+}
+
+/**
+ * Initialize advanced UI effects
+ */
+function initAdvancedEffects() {
+    // Parallax effect for slider
+    initParallaxEffect();
+    
+    // Enhanced hover effects
+    initEnhancedHoverEffects();
+    
+    // Loading animations
+    initLoadingAnimations();
+    
+    // Mouse cursor effects
+    initCursorEffects();
+}
+
+/**
+ * Initialize parallax scrolling effect
+ */
+function initParallaxEffect() {
+    const slider = document.querySelector('.slider-container');
+    if (!slider) return;
+    
+    window.addEventListener('scroll', () => {
+        const scrolled = window.pageYOffset;
+        const parallax = slider.querySelector('.slide.active img');
+        if (parallax) {
+            const speed = 0.5;
+            parallax.style.transform = `translateY(${scrolled * speed}px)`;
+        }
+    });
+}
+
+/**
+ * Initialize enhanced hover effects
+ */
+function initEnhancedHoverEffects() {
+    // Collection links tilt effect
+    const collectionLinks = document.querySelectorAll('.collection-link, .featured-link');
+    
+    collectionLinks.forEach(link => {
+        link.addEventListener('mouseenter', function(e) {
+            this.style.transform = 'translateY(-8px) rotateY(5deg)';
+        });
+        
+        link.addEventListener('mouseleave', function(e) {
+            this.style.transform = 'translateY(0) rotateY(0)';
+        });
+        
+        link.addEventListener('mousemove', function(e) {
+            const rect = this.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            
+            const rotateX = (y - centerY) / 10;
+            const rotateY = (centerX - x) / 10;
+            
+            this.style.transform = `translateY(-8px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+        });
+    });
+}
+
+/**
+ * Initialize loading animations
+ */
+function initLoadingAnimations() {
+    // Add fade-in animation to elements as they come into view
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+                observer.unobserve(entry.target);
+            }
+        });
+    }, observerOptions);
+    
+    // Observe elements for animation
+    const animatedElements = document.querySelectorAll('.collection-link, .featured-link, .product-item');
+    animatedElements.forEach(el => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(30px)';
+        el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(el);
+    });
+}
+
+/**
+ * Initialize cursor effects
+ */
+function initCursorEffects() {
+    // Create custom cursor
+    const cursor = document.createElement('div');
+    cursor.className = 'custom-cursor';
+    document.body.appendChild(cursor);
+    
+    // Track mouse movement
+    document.addEventListener('mousemove', (e) => {
+        cursor.style.left = e.clientX + 'px';
+        cursor.style.top = e.clientY + 'px';
+    });
+    
+    // Add hover effects for interactive elements
+    const interactiveElements = document.querySelectorAll('a, button, .slider-btn, .dot');
+    interactiveElements.forEach(el => {
+        el.addEventListener('mouseenter', () => cursor.classList.add('cursor-hover'));
+        el.addEventListener('mouseleave', () => cursor.classList.remove('cursor-hover'));
+    });
+}
+
+/**
+ * Initialize smooth scrolling
+ */
+function initSmoothScrolling() {
+    const links = document.querySelectorAll('a[href^="#"]');
+    
+    links.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const targetId = link.getAttribute('href');
+            const targetElement = document.querySelector(targetId);
+            
+            if (targetElement) {
+                targetElement.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+}
+
+/**
+ * Initialize lazy loading for images
+ */
+function initLazyLoading() {
+    const images = document.querySelectorAll('img[data-src]');
+    
+    const imageObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const img = entry.target;
+                img.src = img.dataset.src;
+                img.removeAttribute('data-src');
+                imageObserver.unobserve(img);
+            }
+        });
+    });
+    
+    images.forEach(img => imageObserver.observe(img));
+}
+
+/**
+ * Initialize interaction feedback
+ */
+function initInteractionFeedback() {
+    // Add ripple effect to buttons
+    const buttons = document.querySelectorAll('button, .nav-menu a, .slider-btn');
+    
+    buttons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            const ripple = document.createElement('span');
+            const rect = this.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const x = e.clientX - rect.left - size / 2;
+            const y = e.clientY - rect.top - size / 2;
+            
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = x + 'px';
+            ripple.style.top = y + 'px';
+            ripple.classList.add('ripple');
+            
+            this.appendChild(ripple);
+            
+            setTimeout(() => {
+                ripple.remove();
+            }, 600);
+        });
     });
 }
