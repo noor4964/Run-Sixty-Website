@@ -1,4 +1,8 @@
-<?php include 'header.php'; ?>
+<?php 
+// Include database connection
+require_once 'includes/db_connection.php';
+include 'header.php'; 
+?>
 
 <!-- Main Banner Slider -->
 <div class="slider-container">
@@ -82,31 +86,87 @@
 
 <!-- Collection Links -->
 <div class="collection-links">
-    <a href="#" class="collection-link">
-        <img src="images/available-collection.jpg" alt="Available Collection">
-    </a>
-    <a href="#" class="collection-link">
-        <img src="images/new-collection.jpg" alt="New Collection">
-    </a>
-    <a href="#" class="collection-link">
-        <img src="images/special-deals.gif" alt="Special Deals">
-    </a>
+    <?php
+    // Get collection links from database
+    $query = "SELECT * FROM homepage_collections 
+              WHERE section = 'collection_links' AND is_active = 1 
+              ORDER BY display_order ASC";
+    
+    $result = $conn->query($query);
+    
+    // If we have collections, display them
+    if ($result && $result->num_rows > 0) {
+        while($collection = $result->fetch_assoc()) {
+            // Use default image if none is set
+            $image_path = !empty($collection['image']) ? $collection['image'] : 'images/default-collection.jpg';
+            
+            // Generate collection URL
+            $collection_url = !empty($collection['link_url']) ? $collection['link_url'] : '#';
+    ?>
+        <a href="<?php echo $collection_url; ?>" class="collection-link">
+            <img src="<?php echo $image_path; ?>" alt="<?php echo htmlspecialchars($collection['name']); ?>">
+        </a>
+    <?php
+        }
+    } else {
+        // Fallback to default static links if no dynamic content is available
+    ?>
+        <a href="#" class="collection-link">
+            <img src="images/available-collection.jpg" alt="Available Collection">
+        </a>
+        <a href="#" class="collection-link">
+            <img src="images/new-collection.jpg" alt="New Collection">
+        </a>
+        <a href="#" class="collection-link">
+            <img src="images/special-deals.gif" alt="Special Deals">
+        </a>
+    <?php
+    }
+    ?>
 </div>
 
 <!-- Featured Collection Links -->
 <div class="featured-collections">
-    <a href="#" class="featured-link">
-        <img src="images/premium-suede.jpg" alt="Premium Suede">
-    </a>
-    <a href="#" class="featured-link">
-        <img src="images/premium-curved-visor.jpg" alt="Premium Curved Visor">
-    </a>
-    <a href="#" class="featured-link">
-        <img src="images/3d-patch-premium.jpg" alt="3D Patch Premium">
-    </a>
-    <a href="#" class="featured-link">
-        <img src="images/pastel-pulse.jpg" alt="Pastel Pulse">
-    </a>
+    <?php
+    // Get featured links from database
+    $query = "SELECT * FROM homepage_collections 
+              WHERE section = 'featured_links' AND is_active = 1 
+              ORDER BY display_order ASC";
+    
+    $result = $conn->query($query);
+    
+    // If we have collections, display them
+    if ($result && $result->num_rows > 0) {
+        while($collection = $result->fetch_assoc()) {
+            // Use default image if none is set
+            $image_path = !empty($collection['image']) ? $collection['image'] : 'images/default-collection.jpg';
+            
+            // Generate collection URL
+            $collection_url = !empty($collection['link_url']) ? $collection['link_url'] : '#';
+    ?>
+        <a href="<?php echo $collection_url; ?>" class="featured-link">
+            <img src="<?php echo $image_path; ?>" alt="<?php echo htmlspecialchars($collection['name']); ?>">
+        </a>
+    <?php
+        }
+    } else {
+        // Fallback to default static links if no dynamic content is available
+    ?>
+        <a href="#" class="featured-link">
+            <!-- <img src="images/premium-suede.jpg" alt="Premium Suede"> -->
+        </a>
+        <a href="#" class="featured-link">
+            <!-- <img src="images/premium-curved-visor.jpg" alt="Premium Curved Visor"> -->
+        </a>
+        <a href="#" class="featured-link">
+            <!-- <img src="images/3d-patch-premium.jpg" alt="3D Patch Premium"> -->
+        </a>
+        <a href="#" class="featured-link">
+            <!-- <img src="images/pastel-pulse.jpg" alt="Pastel Pulse"> -->
+        </a>
+    <?php
+    }
+    ?>
 </div>
 
 <!-- Featured Collection Section -->
@@ -119,11 +179,6 @@
 
         <div class="products-grid featured-grid">
     <?php
-    // Include database connection if not already included
-    if (!isset($conn)) {
-        require_once 'includes/db_connection.php';
-    }
-    
     // Get featured products from database
     $query = "SELECT p.id, p.name, p.regular_price, p.sale_price, p.image, p.is_new, p.is_featured 
               FROM products p 

@@ -420,6 +420,7 @@ $latest_products_result = $conn->query($latest_products_query);
                 <li><a href="dashboard.php" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
                 <li><a href="products.php"><i class="fas fa-box"></i> Products</a></li>
                 <li><a href="collections.php"><i class="fas fa-tags"></i> Collections</a></li>
+                <li><a href="homepage_collections.php"><i class="fas fa-home"></i> Homepage Collections</a></li>
                 <li><a href="store-locations.php"><i class="fas fa-store"></i> Store Locations</a></li>
                 <li><a href="settings.php"><i class="fas fa-cog"></i> Settings</a></li>
             </ul>

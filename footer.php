@@ -26,7 +26,7 @@
             </div>
             
             <div class="social-links">
-                <a href="https://www.facebook.com/headgearcaps" target="_blank">
+                <a href="https://www.facebook.com/profile.php?id=61565567184102" target="_blank">
                     <i class="fab fa-facebook-f"></i> Facebook
                 </a>
                 <a href="https://www.instagram.com/headgearbd/" target="_blank">
@@ -39,7 +39,7 @@
             </div>
             
             <div class="copyright">
-                <p>&copy; <?php echo date('Y'); ?>, Head Gear. All rights reserved.</p>
+                <p>&copy; <?php echo date('Y'); ?>, Run Sixty3. All rights reserved.</p>
             </div>
         </div>
     </footer>
